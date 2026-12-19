@@ -78,7 +78,14 @@ export const mapBaseToolsToAnthropicTools = (
     } = tool;
     return {
       ...options,
-      input_schema: parameters,
+      // JSON.stringify drops `undefined`, so a tool created without an
+      // explicit schema used to reach Bedrock without `input_schema` and
+      // fail with a ValidationException. Anthropic accepts an empty object
+      // schema for parameterless tools.
+      input_schema: parameters ?? {
+        type: "object",
+        properties: {},
+      },
     };
   });
 };
